@@ -1,4 +1,3 @@
 User-agent: *
-Allow: /
-Disallow: /search
-Sitemap: https://wwvacations.com/sitemap.xml
+Disallow:
+Sitemap: https://www.wwvacations.com/sitemap.xml
