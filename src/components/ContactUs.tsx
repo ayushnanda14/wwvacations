@@ -1,6 +1,7 @@
 'use client';
 import { motion, Variants } from 'framer-motion';
 import { useState } from 'react';
+import emailjs from '@emailjs/browser';
 import { FiMail, FiPhone, FiSend, FiClock, FiHome } from 'react-icons/fi';
 
 const containerVariants: Variants = {
@@ -85,24 +86,19 @@ export default function ContactUs() {
     setFeedback(null);
 
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
-
-      if (res.ok) {
-        setFeedback({ type: 'success', message: 'Message sent successfully! We will get back to you shortly.' });
-        // Reset form
-        setFormData({ name: '', email: '', subject: '', message: '' });
-      } else {
-        const data = await res.json();
-        setFeedback({ type: 'error', message: data.error || 'Something went wrong. Please try again later.' });
-      }
-    } catch {
-      setFeedback({ type: 'error', message: 'Failed to send message. Please check your internet connection and try again.' });
+      // Static export has no server, so send straight from the browser via EmailJS (same account as TourEnquiryForm).
+      await emailjs.send(
+        process.env.NEXT_PUBLIC_SERVICE_ID || 'service_dnsax36',
+        // EmailJS template using {{name}}, {{email}}, {{subject}}, {{message}}
+        process.env.NEXT_PUBLIC_CONTACT_TEMPLATE_ID || 'template_contact',
+        formData,
+        process.env.NEXT_PUBLIC_PUBLIC_KEY || 'mkngdkT874KAQJLN5',
+      );
+      setFeedback({ type: 'success', message: 'Message sent successfully! We will get back to you shortly.' });
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (error) {
+      console.error('EmailJS Error:', error);
+      setFeedback({ type: 'error', message: 'Failed to send message. Please try again later.' });
     } finally {
       setLoading(false);
     }
