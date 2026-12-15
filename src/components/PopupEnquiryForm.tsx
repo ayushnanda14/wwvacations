@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import emailjs from '@emailjs/browser';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 
@@ -51,20 +52,14 @@ const PopupEnquiryForm: React.FC = () => {
       return;
     }
 
-    // 🔥 FIREBASE FUNCTION URL
-    const API_URL =
-      process.env.NODE_ENV === 'development'
-        ? 'http://localhost:5001/wwvacations-1f976/us-central1/sendEnquiry'
-        : 'https://us-central1/wwvacations-1f976.cloudfunctions.net/sendEnquiry';
-
     try {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) throw new Error('Request failed');
+      // Same EmailJS template as TourEnquiryForm (identical fields).
+      await emailjs.send(
+        process.env.NEXT_PUBLIC_SERVICE_ID || 'service_dnsax36',
+        process.env.NEXT_PUBLIC_TEMPLATE_ID || 'template_mi1fn4i',
+        payload,
+        process.env.NEXT_PUBLIC_PUBLIC_KEY || 'mkngdkT874KAQJLN5',
+      );
 
       setStatus('success');
       form.reset();

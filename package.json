@@ -5,12 +5,10 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
-    "postbuild": "npm run sitemap",
     "start": "next start",
     "lint": "next lint",
     "test": "echo \"skipping tests\"",
     "typecheck": "tsc --noEmit",
-    "sitemap": "node scripts/generate-sitemap.mjs",
     "prepare": "husky install"
   },
   "dependencies": {
